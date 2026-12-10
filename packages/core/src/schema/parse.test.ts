@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { formatPath, FormSchemaError } from './issues.ts';
 import { parseSchema } from './parse.ts';
+import { isValidId } from './reader.ts';
 
 const base = { id: 'f', version: 1 };
 
@@ -461,5 +462,19 @@ describe('parseSchema', () => {
 			'fields[0].type: unknown field type "x"',
 		);
 		expect(error.issues).toHaveLength(1);
+	});
+});
+
+describe('isValidId', () => {
+	it('accepts the same ids the schema does', () => {
+		expect(isValidId('plate')).toBe(true);
+		expect(isValidId('f_k3j9x2ma')).toBe(true);
+		expect(isValidId('a-b_C9')).toBe(true);
+		expect(isValidId('a'.repeat(64))).toBe(true);
+		expect(isValidId('a'.repeat(65))).toBe(false);
+		expect(isValidId('9lives')).toBe(false);
+		expect(isValidId('has space')).toBe(false);
+		expect(isValidId('')).toBe(false);
+		expect(isValidId(42)).toBe(false);
 	});
 });

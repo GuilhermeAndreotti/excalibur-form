@@ -1,3 +1,4 @@
+import { FormBuilder } from '@excalibur-form/builder';
 import {
 	defineForm,
 	formatPath,
@@ -54,6 +55,11 @@ const EXPORTERS = {
 >;
 
 type ExporterId = keyof typeof EXPORTERS;
+type EditorMode = 'builder' | 'json';
+
+// The examples are written in English and Portuguese: the builder gets one
+// input per language.
+const CONTENT_LANGUAGES = ['en', 'pt'] as const;
 
 // Until there is a valid schema, the hook gets an empty form.
 const EMPTY_FORM: Form = defineForm({ id: 'empty', version: 1, fields: [] });
@@ -75,6 +81,7 @@ export function App() {
 	);
 	const [locale, setLocale] = useState<DemoLocale>('en');
 	const [exporter, setExporter] = useState<ExporterId>('qa');
+	const [mode, setMode] = useState<EditorMode>('builder');
 	const [sent, setSent] = useState(false);
 	const ui = UI[locale];
 
@@ -128,6 +135,18 @@ export function App() {
 						</select>
 					</label>
 					<label>
+						{ui.editor}
+						<select
+							value={mode}
+							onChange={(e) =>
+								setMode(e.target.value as EditorMode)
+							}
+						>
+							<option value="builder">{ui.editorBuilder}</option>
+							<option value="json">{ui.editorJson}</option>
+						</select>
+					</label>
+					<label>
 						{ui.language}
 						<select
 							value={locale}
@@ -141,6 +160,20 @@ export function App() {
 					</label>
 				</div>
 			</header>
+
+			{mode === 'builder' && (
+				<section className="panel builder-panel">
+					<h2>{ui.builder}</h2>
+					<FormBuilder
+						// The form panel below is the preview.
+						preview={false}
+						value={(form ?? EMPTY_FORM).schema}
+						onChange={(schema) => setSchemaText(pretty(schema))}
+						locale={locale}
+						languages={CONTENT_LANGUAGES}
+					/>
+				</section>
+			)}
 
 			<main>
 				<section className="panel">

@@ -18,9 +18,9 @@ schema (JSON) ──► parseForm / defineForm ──► form
 - **TypeScript primeiro**: o tipo das respostas é inferido do schema.
 - **Seguro pra schema vindo de usuário**: tudo é validado e limitado, sem `eval` e sem regex vinda de fora.
 - **Inglês e português de fábrica**: textos das exportações e mensagens de erro do React vêm em inglês (padrão) e português do Brasil (e espanhol). Os textos do próprio form podem ter quantos idiomas você quiser.
-- **Headless**: o core não renderiza nada, então funciona com qualquer UI. Pra React tem o `@excalibur-form/react` (hook + renderer sem estilo).
+- **Headless**: o core não renderiza nada, então funciona com qualquer UI. Pra React tem o `@excalibur-form/react` (hook + renderer sem estilo) e o `@excalibur-form/builder` (construtor visual que só emite schemas válidos).
 
-> **Status:** em desenvolvimento (fase 3 de 6, veja o [roadmap](docs/PLAN.pt-BR.md)). O core funciona e é testado, mas ainda não está publicado no npm e a API pode mudar.
+> **Status:** em desenvolvimento (fase 4 de 6, veja o [roadmap](docs/PLAN.pt-BR.md)). O core funciona e é testado, mas ainda não está publicado no npm e a API pode mudar.
 
 ---
 
@@ -38,6 +38,7 @@ schema (JSON) ──► parseForm / defineForm ──► form
 - [Tipos inferidos](#tipos-inferidos)
 - [Textos em vários idiomas](#textos-em-vários-idiomas)
 - [React (`@excalibur-form/react`)](#react-excalibur-formreact)
+- [Construtor (`@excalibur-form/builder`)](#construtor-excalibur-formbuilder)
 - [Usando no backend](#usando-no-backend)
 - [Exportando respostas](#exportando-respostas)
 - [Tipos de campo customizados](#tipos-de-campo-customizados)
@@ -67,7 +68,7 @@ Exemplos: checklists de vistoria, anamnese, pesquisas de satisfação, onboardin
 
 ## Rodando a demo
 
-O repositório tem uma demo onde você edita o schema em JSON e vê o formulário (renderizado pelo `@excalibur-form/react`), as condições, a validação e as exportações mudando ao vivo.
+O repositório tem uma demo onde você monta o formulário no construtor visual (ou edita o schema em JSON direto) e vê o formulário (renderizado pelo `@excalibur-form/react`), as condições, a validação e as exportações mudando ao vivo. O construtor e o JSON ficam sincronizados nos dois sentidos.
 
 Pré-requisitos: **Node 24+** e **pnpm** (`corepack enable` já instala a versão certa).
 
@@ -95,14 +96,16 @@ E no seu projeto, aponte pra pasta do pacote:
 
 ```bash
 pnpm add /caminho/para/excalibur-form/packages/core
-pnpm add /caminho/para/excalibur-form/packages/react   # se for usar React
+pnpm add /caminho/para/excalibur-form/packages/react     # se for usar React
+pnpm add /caminho/para/excalibur-form/packages/builder   # pro construtor visual
 ```
 
 Quando for publicado, vai ser só:
 
 ```bash
 pnpm add @excalibur-form/core
-pnpm add @excalibur-form/react   # opcional
+pnpm add @excalibur-form/react     # opcional
+pnpm add @excalibur-form/builder   # opcional
 ```
 
 Os pacotes são **ESM** e exige Node 20.19+ (ou qualquer bundler moderno).
@@ -747,6 +750,86 @@ O mesmo `ctl` pode ir pro renderer: `<FormRenderer controller={ctl} />`. É assi
 
 ---
 
+## Construtor (`@excalibur-form/builder`)
+
+Um construtor visual de formulários para React, pra quando quem escreve as perguntas não é dev: adicione, reordene, duplique e configure campos, edite as condições de visibilidade e veja uma pré-visualização ao vivo. **O `onChange` só recebe schemas válidos**: enquanto algo está errado (um rótulo vazio, `min > max`…), o construtor aponta o problema e você continua com a última versão válida.
+
+```bash
+pnpm add @excalibur-form/builder   # quando publicado; peers: react 18 ou 19
+```
+
+```tsx
+import { FormBuilder } from '@excalibur-form/builder';
+
+import '@excalibur-form/builder/styles.css'; // visual padrão opcional
+
+export function EditarVistoria({ schema, salvar }) {
+	return (
+		<FormBuilder
+			value={schema} // FormSchema do seu banco
+			onChange={salvar} // FormSchema válido, a cada mudança
+			languages={['en', 'pt']} // um input por idioma em cada texto
+			locale="pt-BR" // a interface do próprio construtor: en (padrão), pt ou es
+		/>
+	);
+}
+```
+
+O que ele resolve pro schema nunca quebrar:
+
+- **IDs estáveis e aleatórios** para campos e opções (`f_k3j9x2ma`, `o_0c7hd1qz`), nunca reaproveitados, então respostas salvas de um campo excluído não se confundem com um campo novo. Pra nomes legíveis na exportação, defina a **chave de exportação** do campo ("Usar o rótulo" sugere uma, ex.: `possui_multas`).
+- **As condições continuam consistentes.** Um campo só se move entre as perguntas de que depende e as que dependem dele (os botões ↑/↓ mostram isso). Excluir um campo, trocar o tipo ou remover uma opção também remove as regras que deixaram de fazer sentido, e listas `in` só perdem a opção.
+- **Trocar o tipo mantém o que serve**: opções entre escolha única e múltipla, tamanhos e placeholder entre texto curto e longo, e assim por diante.
+- **Desfazer/refazer**, com a digitação agrupada em um passo só.
+- Condições com várias regras unidas por "todas" ou "qualquer". Condições escritas à mão que o editor não consegue mostrar (aninhamento, `not`) ficam como estão e aparecem só pra leitura.
+- Acessível: todo input tem rótulo, os problemas ficam ligados ao input com `aria-describedby` e as ações da lista têm nomes como "Mover para cima: Placa".
+
+**Quando o valor muda de fora** (você carrega outro schema), o construtor recomeça a partir dele. Quando você devolve o que ele emitiu (fluxo controlado), ele mantém o estado e o histórico.
+
+### Estilo
+
+Sem a folha de estilo, o construtor renderiza HTML simples com classes `efb-*` (`efb`, `efb-fields`, `efb-field-item`, `efb-editor`, `efb-control`, `efb-input`, `efb-issue`, `efb-rule`, `efb-preview`…). O `styles.css` opcional usa variáveis `--efb-*` pra cores, raio e espaçamento, então dá pra criar um tema sem brigar com seletores, e o layout se adapta à largura do próprio construtor (container queries). A pré-visualização usa o `<FormRenderer>`, então estilize as classes `ef-*` como descrito acima.
+
+### Tipos próprios e sua própria interface
+
+Tipos de campo próprios aparecem no construtor quando você os passa no registry e em `fieldTypes`:
+
+```tsx
+import { builtinBuilderTypes, NumberControl } from '@excalibur-form/builder';
+
+const tiposDoConstrutor = [
+	...builtinBuilderTypes,
+	{
+		type: 'rating',
+		label: { en: 'Rating', pt: 'Avaliação' },
+		create: () => ({ stars: 5 }), // configuração de um campo novo
+		Editor: ({ field, update, issues }) => (
+			<NumberControl
+				label="Estrelas"
+				integer
+				value={field.stars}
+				onChange={(stars) => update({ stars })}
+				issues={issues('stars')}
+			/>
+		),
+		editorProps: ['stars'], // problemas que o Editor mostra sozinho
+	},
+];
+
+<FormBuilder
+	value={schema}
+	onChange={salvar}
+	registry={registry}
+	fieldTypes={tiposDoConstrutor}
+/>;
+```
+
+Problemas em propriedades que nenhum input cobre aparecem listados no fim do editor do campo, então nada passa despercebido. Os controles (`TextControl`, `NumberControl`, `CheckboxControl`, `SelectControl`, `PlainTextControl`, `OptionsEditor`) são exportados pra isso.
+
+Pra uma interface totalmente diferente, `useFormBuilder(options)` entrega o estado sem renderizar nada: `draft`, `result`, `issues` (por campo), `form` (último válido), a seleção, `addField`, `removeField`, `moveField`, `moveBounds`, `changeFieldType`, `updateField`, as ações de opções, `undo`/`redo`… Passe como `<FormBuilder controller={…} />` pra misturar os dois. As funções puras por baixo (`removeField`, `changeFieldType`, `pruneConditions`…) também são exportadas, pra scripts e pro backend.
+
+---
+
 ## Usando no backend
 
 O ponto principal: **o back valida com a mesma função do front**. Nunca confie no que o front mandou.
@@ -993,15 +1076,31 @@ O que é com você:
 
 `options` do hook = `{ initialAnswers?, onSubmit?, onInvalid?, showErrors? }`. O `<FormRenderer>` aceita as mesmas mais `components`, `FieldWrapper`, `locale`, `fallbackLocale`, `labels`, `formatError`, `submitLabel`, `disabled`, `className`, `focusOnError` e `children`.
 
+**`@excalibur-form/builder`**
+
+| Export                                                                                          | O que faz                                                            |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `<FormBuilder value onChange … />`                                                              | O construtor visual (ou `controller` vindo do hook)                  |
+| `useFormBuilder(options)`                                                                       | Estado e ações do construtor, headless; devolve o `controller`       |
+| `builtinBuilderTypes`                                                                           | Como os tipos nativos aparecem no construtor (nome, padrões, editor) |
+| `TextControl` / `NumberControl` / `CheckboxControl` / `SelectControl` / `PlainTextControl`      | Inputs pro `Editor` de tipos customizados                            |
+| `OptionsEditor` / `ConditionEditor` / `FieldEditor`                                             | Peças da interface padrão                                            |
+| `createField`, `insertField`, `removeField`, `moveField`, `changeFieldType`, `pruneConditions`… | Funções puras sobre um `DraftSchema`                                 |
+| `keyFromLabel(label, taken)` / `randomId(kind)`                                                 | Chave de exportação a partir do rótulo; gerador de IDs padrão        |
+| `builderMessages(locale?, overrides?)`                                                          | Textos da interface do construtor (en, pt, es)                       |
+
+`options` do construtor = `{ value, onChange?, onDraftChange?, registry?, limits?, fieldTypes?, generateId?, locale?, messages? }`. O `<FormBuilder>` aceita as mesmas mais `languages`, `preview`, `previewComponents` e `className`.
+
 ---
 
 ## Desenvolvimento
 
 ```
-packages/core   @excalibur-form/core: a lib
-packages/react  @excalibur-form/react: hook e renderer pra React
-apps/demo       demo em Vite + React (usa o pacote react)
-docs/PLAN.md    plano e roadmap (PLAN.pt-BR.md em português)
+packages/core     @excalibur-form/core: a lib
+packages/react    @excalibur-form/react: hook e renderer pra React
+packages/builder  @excalibur-form/builder: construtor visual de formulários pra React
+apps/demo         demo em Vite + React (usa os pacotes react e builder)
+docs/PLAN.md      plano e roadmap (PLAN.pt-BR.md em português)
 ```
 
 ```bash
@@ -1013,7 +1112,7 @@ pnpm check          # format + lint + typecheck + testes + build (o mesmo que o 
 pnpm format         # formata (oxfmt)
 ```
 
-Stack: TypeScript 7 (strict, `isolatedDeclarations`, `exactOptionalPropertyTypes`), vitest (+ Testing Library e jsdom no pacote React), oxlint, oxfmt, changesets e GitHub Actions.
+Stack: TypeScript 7 (strict, `isolatedDeclarations`, `exactOptionalPropertyTypes`), vitest (+ Testing Library e jsdom nos pacotes React), oxlint, oxfmt, changesets e GitHub Actions.
 
 **Idiomas:** código, comentários, testes e a documentação principal são em inglês. A documentação tem versão em português do Brasil (`*.pt-BR.md`); ao mudar uma, atualize a outra.
 
@@ -1026,7 +1125,7 @@ Stack: TypeScript 7 (strict, `isolatedDeclarations`, `exactOptionalPropertyTypes
 - [x] Demo
 - [x] **Fase 2**: exportadores (JSON por `key`, lista pergunta/resposta, CSV, FormData, Markdown)
 - [x] **Fase 3**: `@excalibur-form/react` (renderer headless com componentes trocáveis)
-- [ ] **Fase 4**: `@excalibur-form/builder` (montar o form visualmente)
+- [x] **Fase 4**: `@excalibur-form/builder` (montar o form visualmente)
 - [ ] **Fase 5**: versionamento de respostas, docs e publicação no npm
 - [ ] Mais tipos: `date`, `file`/`image`, grupos repetíveis, matriz
 

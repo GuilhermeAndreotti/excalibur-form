@@ -51,6 +51,7 @@ export { DEFAULT_LIMITS } from './schema/limits.ts';
 export type { SchemaLimits } from './schema/limits.ts';
 export { parseSchema } from './schema/parse.ts';
 export type { ParseOptions, ParseResult } from './schema/parse.ts';
+export { isValidId } from './schema/reader.ts';
 export type { ConfigReader, NumberReadOptions } from './schema/reader.ts';
 export type * from './schema/types.ts';
 export { accept, reject } from './validation/errors.ts';

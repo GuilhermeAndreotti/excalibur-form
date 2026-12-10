@@ -32,27 +32,26 @@ import {
 
 export interface FormRendererBaseProps {
 	/** Replaces the component of one or more types (the rest use the defaults). */
-	readonly components?: FieldComponents;
+	readonly components?: FieldComponents | undefined;
 	/** Replaces the field frame (label, description, errors). */
-	readonly FieldWrapper?: ComponentType<FieldWrapperProps>;
+	readonly FieldWrapper?: ComponentType<FieldWrapperProps> | undefined;
 	/** Language for the schema texts and the default messages. */
-	readonly locale?: string;
-	readonly fallbackLocale?: string;
+	readonly locale?: string | undefined;
+	readonly fallbackLocale?: string | undefined;
 	/** Overrides "Yes"/"No" and the like. */
-	readonly labels?: Partial<DisplayLabels>;
+	readonly labels?: Partial<DisplayLabels> | undefined;
 	/** Message for each error. Default: `defaultErrorMessage` in en/pt/es. */
-	readonly formatError?: (
-		error: ValidationError,
-		locale: string | undefined,
-	) => string;
+	readonly formatError?:
+		| ((error: ValidationError, locale: string | undefined) => string)
+		| undefined;
 	/** Default button text. Default: "Submit" (or its equivalent in the language). */
-	readonly submitLabel?: string;
+	readonly submitLabel?: string | undefined;
 	/** Replaces the default button (e.g. with your own buttons). */
-	readonly children?: ReactNode;
-	readonly disabled?: boolean;
-	readonly className?: string;
+	readonly children?: ReactNode | undefined;
+	readonly disabled?: boolean | undefined;
+	readonly className?: string | undefined;
 	/** Focuses the first invalid field when a submit fails. Default: `true`. */
-	readonly focusOnError?: boolean;
+	readonly focusOnError?: boolean | undefined;
 }
 
 export type FormRendererProps<S extends FormSchema = FormSchema> =

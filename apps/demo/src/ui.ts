@@ -6,9 +6,13 @@ export type DemoLocale = 'en' | 'pt-BR';
 export const UI = {
 	en: {
 		tagline:
-			'The form is data: edit the JSON and the form, its conditions and its validation change with it.',
+			'The form is data: build it visually or edit the JSON, and the form, its conditions and its validation change with it.',
 		example: 'Example',
 		language: 'Language',
+		editor: 'Editor',
+		editorBuilder: 'Visual builder',
+		editorJson: 'JSON only',
+		builder: 'Builder',
 		invalidSchema: 'Invalid schema',
 		showingLastValid: ' (showing the last valid version)',
 		root: '(root)',
@@ -26,9 +30,13 @@ export const UI = {
 	},
 	'pt-BR': {
 		tagline:
-			'O form é dado: edite o JSON e o formulário, as condições e a validação mudam junto.',
+			'O form é dado: monte no construtor ou edite o JSON, e o formulário, as condições e a validação mudam junto.',
 		example: 'Exemplo',
 		language: 'Idioma',
+		editor: 'Editor',
+		editorBuilder: 'Construtor visual',
+		editorJson: 'Só JSON',
+		builder: 'Construtor',
 		invalidSchema: 'Schema inválido',
 		showingLastValid: ' (mostrando a última versão válida)',
 		root: '(raiz)',

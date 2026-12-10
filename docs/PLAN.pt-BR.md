@@ -114,6 +114,7 @@ Cada tipo de campo ganha um `toDisplay(value, field, context)` pra isso (`contex
 
 - `<FormBuilder value={schema} onChange={setSchema} />`: adicionar e reordenar campos, editar config, editor de condições e preview.
 - Gera IDs estáveis sozinho e só emite schemas válidos. É o argumento de venda.
+- Entregue na fase 4: operações puras sobre um `DraftSchema` (testáveis sem DOM), um hook headless `useFormBuilder` (seleção, desfazer/refazer, problemas por campo, último form válido) e o `<FormBuilder>` por cima. IDs de campos e opções são aleatórios e nunca reaproveitados (respostas antigas não se confundem com um campo novo); nomes legíveis na exportação vêm da `key` ("Usar o rótulo" sugere uma). Mover campos só é permitido até onde as condições continuam válidas, e excluir um campo, trocar o tipo ou remover uma opção poda as regras que deixaram de servir. Trocar o tipo mantém a config que o novo tipo aceita. Um input por idioma do conteúdo (`languages`), interface em en/pt/es. Classes `efb-*` sem estilo mais um `styles.css` opcional com tema por variáveis `--efb-*`. Tipos customizados entram por `fieldTypes` (`label`, `create`, `Editor`).
 
 ## 7. Segurança (o schema vem de usuário)
 
@@ -131,7 +132,7 @@ Cada tipo de campo ganha um `toDisplay(value, field, context)` pra isso (`contex
 | **—** | Demo (`apps/demo`)                                                                         | ✅     |
 | **2** | Exporters (json, qa-list, formData, csv, markdown)                                         | ✅     |
 | **3** | `@excalibur-form/react` (a demo passa a usar ele)                                          | ✅     |
-| **4** | Builder                                                                                    |        |
+| **4** | Builder                                                                                    | ✅     |
 | **5** | Versionamento, docs, publicar **v0.1**                                                     |        |
 | **6** | Primeiro uso real: fichas customizáveis no Excalibur Notes                                 |        |
 

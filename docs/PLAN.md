@@ -116,6 +116,7 @@ Each field type gets a `toDisplay(value, field, context)` for this (`context` ca
 
 - `<FormBuilder value={schema} onChange={setSchema} />`: add and reorder fields, edit config, condition editor and preview.
 - Generates stable IDs on its own and only emits valid schemas. This is the selling point.
+- Shipped in phase 4: pure operations over a `DraftSchema` (testable without a DOM), a headless `useFormBuilder` hook (selection, undo/redo, issues by field, last valid form) and `<FormBuilder>` on top. Field and option IDs are random and never reused (old answers can't be mistaken for a new field); readable export names come from `key` ("Use the label" suggests one). Moves are limited to what keeps conditions valid, and deleting a field, changing its type or removing an option prunes the rules that no longer fit. Changing the type keeps the config the new type accepts. One input per content language (`languages`), interface in en/pt/es. Unstyled `efb-*` classes plus an optional `styles.css` themed with `--efb-*` variables. Custom types plug in through `fieldTypes` (`label`, `create`, `Editor`).
 
 ## 7. Security (the schema comes from users)
 
@@ -133,7 +134,7 @@ Each field type gets a `toDisplay(value, field, context)` for this (`context` ca
 | **—** | Demo (`apps/demo`)                                                                     | ✅     |
 | **2** | Exporters (json, qa-list, formData, csv, markdown)                                     | ✅     |
 | **3** | `@excalibur-form/react` (the demo switches to it)                                      | ✅     |
-| **4** | Builder                                                                                |        |
+| **4** | Builder                                                                                | ✅     |
 | **5** | Versioning, docs, publish **v0.1**                                                     |        |
 | **6** | First real use: customizable sheets in Excalibur Notes                                 |        |
 

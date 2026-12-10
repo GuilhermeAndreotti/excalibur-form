@@ -356,3 +356,24 @@ button:focus-visible {
 	background: color-mix(in srgb, var(--danger) 18%, transparent);
 	color: var(--danger);
 }
+
+/* Builder: full width above the three panels, themed with the demo colors. */
+.builder-panel {
+	margin-bottom: 16px;
+}
+
+.builder-panel .efb {
+	--efb-bg: var(--panel);
+	--efb-surface: var(--bg);
+	--efb-text: var(--text);
+	--efb-muted: var(--muted);
+	--efb-border: var(--border);
+	--efb-accent: var(--accent);
+	--efb-accent-soft: var(--accent-soft);
+	--efb-danger: var(--danger);
+}
+
+.builder-panel .efb input[type='checkbox'],
+.builder-panel .efb input[type='radio'] {
+	padding: 0;
+}

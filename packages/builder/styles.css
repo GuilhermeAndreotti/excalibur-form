@@ -1,0 +1,489 @@
+/*
+ * Optional default look for <FormBuilder>:
+ *   import '@excalibur-form/builder/styles.css';
+ * Every color and size is a --efb-* variable, so it can be themed without
+ * overriding selectors. The layout adapts to the builder's own width.
+ */
+
+.efb {
+	--efb-bg: #ffffff;
+	--efb-surface: #f7f7f5;
+	--efb-text: #1d1d1b;
+	--efb-muted: #6b6b66;
+	--efb-border: #e2e2dd;
+	--efb-accent: #4b5bdc;
+	--efb-accent-soft: #eceefe;
+	--efb-danger: #c2352b;
+	--efb-radius: 8px;
+	--efb-gap: 12px;
+
+	container-type: inline-size;
+	color: var(--efb-text);
+	background: var(--efb-bg);
+	font: inherit;
+	display: flex;
+	flex-direction: column;
+	gap: var(--efb-gap);
+}
+
+@media (prefers-color-scheme: dark) {
+	.efb {
+		--efb-bg: #1d1d1b;
+		--efb-surface: #252523;
+		--efb-text: #ecece8;
+		--efb-muted: #9a9a93;
+		--efb-border: #3a3a36;
+		--efb-accent: #8c98ff;
+		--efb-accent-soft: #262a4a;
+		--efb-danger: #ff7b70;
+	}
+}
+
+.efb *,
+.efb *::before,
+.efb *::after {
+	box-sizing: border-box;
+}
+
+/* Layout: stacked, then list + editor, then list + editor + preview. */
+.efb-main {
+	display: grid;
+	gap: var(--efb-gap);
+	align-items: start;
+}
+
+@container (min-width: 640px) {
+	.efb-main {
+		grid-template-columns: minmax(220px, 1fr) minmax(0, 1.4fr);
+	}
+	.efb-preview {
+		grid-column: 1 / -1;
+	}
+}
+
+@container (min-width: 1100px) {
+	.efb-main.efb-with-preview {
+		grid-template-columns: minmax(240px, 1fr) minmax(0, 1.4fr) minmax(
+				0,
+				1.2fr
+			);
+	}
+	.efb-preview {
+		grid-column: auto;
+	}
+}
+
+.efb-fields,
+.efb-editor,
+.efb-preview,
+.efb-settings {
+	background: var(--efb-surface);
+	border: 1px solid var(--efb-border);
+	border-radius: var(--efb-radius);
+	padding: 14px;
+	min-width: 0;
+}
+
+.efb-heading {
+	margin: 0 0 10px;
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: var(--efb-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.efb-toolbar {
+	display: flex;
+	gap: 8px;
+}
+
+.efb-settings summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.efb-settings[open] summary {
+	margin-bottom: 10px;
+}
+
+/* Field list */
+.efb-field-list {
+	list-style: none;
+	margin: 0 0 12px;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.efb-field-item {
+	display: flex;
+	align-items: stretch;
+	border: 1px solid var(--efb-border);
+	border-radius: var(--efb-radius);
+	background: var(--efb-bg);
+}
+
+.efb-field-item.efb-selected {
+	border-color: var(--efb-accent);
+	box-shadow: 0 0 0 1px var(--efb-accent);
+}
+
+.efb-field-item.efb-invalid {
+	border-left: 3px solid var(--efb-danger);
+}
+
+.efb-field-select {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 2px 8px;
+	padding: 8px 10px;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.efb-field-type {
+	flex-basis: 100%;
+	font-size: 0.72rem;
+	color: var(--efb-muted);
+}
+
+.efb-field-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 100%;
+}
+
+.efb-required {
+	color: var(--efb-danger);
+}
+
+.efb-flag {
+	font-size: 0.75rem;
+	color: var(--efb-accent);
+}
+
+.efb-flag-error {
+	color: var(--efb-danger);
+	font-weight: 700;
+}
+
+.efb-item-actions {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding: 0 4px;
+}
+
+.efb-add {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+}
+
+.efb-add-label {
+	flex-basis: 100%;
+	font-size: 0.8rem;
+	color: var(--efb-muted);
+}
+
+/* Buttons */
+.efb-button,
+.efb-icon-button {
+	font: inherit;
+	font-size: 0.85rem;
+	color: var(--efb-text);
+	background: var(--efb-bg);
+	border: 1px solid var(--efb-border);
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.efb-button {
+	padding: 5px 10px;
+}
+
+.efb-icon-button {
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border-color: transparent;
+	background: none;
+}
+
+.efb-button:hover:not(:disabled),
+.efb-icon-button:hover:not(:disabled) {
+	border-color: var(--efb-accent);
+	color: var(--efb-accent);
+}
+
+.efb-icon-button.efb-danger:hover:not(:disabled) {
+	border-color: var(--efb-danger);
+	color: var(--efb-danger);
+}
+
+.efb-button:disabled,
+.efb-icon-button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.efb-add-button {
+	background: var(--efb-accent-soft);
+	border-color: transparent;
+}
+
+/* Editor controls */
+.efb-field-editor {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.efb-control {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	min-width: 0;
+	border: 0;
+	padding: 0;
+}
+
+.efb-control > label,
+.efb-control > legend {
+	font-size: 0.82rem;
+	font-weight: 600;
+	padding: 0;
+}
+
+.efb-check {
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.efb-check > label {
+	font-weight: 400;
+}
+
+.efb-input {
+	width: 100%;
+	font: inherit;
+	color: var(--efb-text);
+	background: var(--efb-bg);
+	border: 1px solid var(--efb-border);
+	border-radius: 6px;
+	padding: 6px 8px;
+}
+
+.efb-input:focus-visible,
+.efb-button:focus-visible,
+.efb-icon-button:focus-visible,
+.efb-field-select:focus-visible {
+	outline: 2px solid var(--efb-accent);
+	outline-offset: 1px;
+}
+
+.efb-control-invalid .efb-input,
+.efb-input[aria-invalid='true'] {
+	border-color: var(--efb-danger);
+}
+
+.efb-input-row {
+	display: flex;
+	gap: 6px;
+}
+
+.efb-input-row .efb-button {
+	white-space: nowrap;
+}
+
+.efb-row {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+	gap: 10px;
+}
+
+.efb-localized .efb-locale {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.efb-locale-tag {
+	min-width: 2.2em;
+	font-size: 0.72rem;
+	font-weight: 600;
+	color: var(--efb-muted);
+	text-transform: uppercase;
+}
+
+.efb-hint,
+.efb-meta {
+	margin: 0;
+	font-size: 0.78rem;
+	color: var(--efb-muted);
+}
+
+.efb-issue {
+	margin: 0;
+	font-size: 0.78rem;
+	color: var(--efb-danger);
+}
+
+.efb-empty {
+	margin: 0;
+	color: var(--efb-muted);
+	font-size: 0.9rem;
+}
+
+.efb-option-list,
+.efb-rules {
+	list-style: none;
+	margin: 0 0 6px;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.efb-option-item {
+	display: flex;
+	align-items: flex-end;
+	gap: 4px;
+}
+
+.efb-option-item > .efb-control {
+	flex: 1;
+}
+
+.efb-option-item > .efb-control > label,
+.efb-option-item > .efb-control > legend {
+	font-weight: 400;
+	font-size: 0.75rem;
+	color: var(--efb-muted);
+}
+
+/* Conditions */
+.efb-condition {
+	gap: 8px;
+}
+
+.efb-radio-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+}
+
+.efb-radio-row label,
+.efb-rule-options label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.efb-rule {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 8px;
+	border: 1px solid var(--efb-border);
+	border-radius: var(--efb-radius);
+	background: var(--efb-bg);
+}
+
+.efb-rule-inputs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+}
+
+.efb-rule-inputs > .efb-input,
+.efb-rule-options {
+	flex: 1 1 120px;
+	width: auto;
+}
+
+.efb-rule-options {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+}
+
+.efb-combinator {
+	width: auto;
+	align-self: flex-start;
+}
+
+.efb-code {
+	margin: 0;
+	padding: 8px;
+	font-family: ui-monospace, monospace;
+	font-size: 0.78rem;
+	background: var(--efb-bg);
+	border: 1px solid var(--efb-border);
+	border-radius: 6px;
+	overflow: auto;
+}
+
+.efb-other-issues {
+	padding: 8px 10px;
+	border: 1px solid var(--efb-danger);
+	border-radius: var(--efb-radius);
+	font-size: 0.82rem;
+}
+
+.efb-other-issues ul {
+	margin: 4px 0 0;
+	padding-left: 18px;
+}
+
+/* Preview */
+.efb-preview-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.efb-preview-header .efb-input {
+	width: auto;
+}
+
+.efb-preview-title {
+	margin: 0 0 10px;
+	font-size: 1.05rem;
+}
+
+.efb-preview-note {
+	margin: 0 0 10px;
+	padding: 6px 10px;
+	font-size: 0.82rem;
+	border-radius: 6px;
+	background: var(--efb-accent-soft);
+}
+
+.efb-flag-condition {
+	padding: 0 5px;
+	border-radius: 4px;
+	background: var(--efb-accent-soft);
+	font-size: 0.7rem;
+	font-weight: 600;
+}
+
+.efb-control > .efb-button {
+	align-self: flex-start;
+}

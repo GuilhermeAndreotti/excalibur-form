@@ -19,13 +19,17 @@ export type ShowErrors =
 
 export interface UseExcaliburFormOptions<S extends FormSchema = FormSchema> {
 	/** Initial answers (e.g. a saved draft). */
-	readonly initialAnswers?: AnswerInput;
+	readonly initialAnswers?: AnswerInput | undefined;
 	/** Called with the validated data. Can be async. */
-	readonly onSubmit?: (data: InferAnswers<S>) => void | Promise<void>;
+	readonly onSubmit?:
+		| ((data: InferAnswers<S>) => void | Promise<void>)
+		| undefined;
 	/** Called when a submit fails validation. */
-	readonly onInvalid?: (errors: readonly ValidationError[]) => void;
+	readonly onInvalid?:
+		| ((errors: readonly ValidationError[]) => void)
+		| undefined;
 	/** Default: `'touched'`. */
-	readonly showErrors?: ShowErrors;
+	readonly showErrors?: ShowErrors | undefined;
 }
 
 /** Everything a component needs to render a field. */

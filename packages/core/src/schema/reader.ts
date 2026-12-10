@@ -5,6 +5,14 @@ import type { SchemaLimits } from './limits.ts';
 import type { ChoiceOption } from './types.ts';
 
 export const ID_PATTERN: RegExp = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
+/**
+ * Is this a valid field, option or form id (and export `key`)? Starts with a
+ * letter, then letters, digits, `_` or `-`, up to 64 characters.
+ */
+export function isValidId(value: unknown): value is string {
+	return typeof value === 'string' && ID_PATTERN.test(value);
+}
+
 const LOCALE_PATTERN = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
 
 export interface NumberReadOptions {
@@ -117,7 +125,7 @@ export function createReader(
 		id(key) {
 			const value = ownValue(raw, key);
 			if (value === undefined) return undefined;
-			if (typeof value !== 'string' || !ID_PATTERN.test(value)) {
+			if (!isValidId(value)) {
 				issue(
 					key,
 					'invalid_id',
