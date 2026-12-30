@@ -60,6 +60,8 @@ Take a short satisfaction survey. You want to ask "What could we improve?" only 
 }
 ```
 
+Here, `nps` is the `id` of the score question and `lt` means "less than": the field only shows up when the score is below 7. The other operators are listed in [Conditions](#conditions-showif).
+
 From there, every form goes through the same three steps:
 
 1. **Load the schema.** `parseForm` (for JSON from outside) or `defineForm` (for forms written in code) checks the schema and gives you a `form` object.

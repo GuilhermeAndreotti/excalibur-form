@@ -60,6 +60,8 @@ Pense numa pesquisa de satisfação curta. Você quer perguntar "O que podemos m
 }
 ```
 
+Aqui, `nps` é o `id` da pergunta da nota e `lt` significa "menor que" (_less than_): o campo só aparece quando a nota é menor que 7. Os outros operadores estão em [Condições](#condições-showif).
+
 A partir daí, todo formulário passa pelos mesmos três passos:
 
 1. **Carregar o schema.** `parseForm` (pra JSON que vem de fora) ou `defineForm` (pra form escrito em código) confere o schema e devolve um objeto `form`.
