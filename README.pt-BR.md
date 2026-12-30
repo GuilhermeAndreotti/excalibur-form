@@ -6,19 +6,15 @@
 
 <p align="center"><a href="README.md">English</a> · <strong>Português (Brasil)</strong></p>
 
-**Formulários dinâmicos como dados.** Você descreve o formulário em JSON (dá pra salvar no banco, editar num painel, versionar), e a lib valida esse schema, decide quais campos aparecem, valida as respostas e devolve os dados tipados. O mesmo código roda no front e no back.
+**Formulários dinâmicos como dados.** Em vez de programar cada formulário como um componente, você descreve ele em JSON: quais perguntas tem, quais são obrigatórias e quando cada uma aparece. O ExcaliburForm lê essa descrição e cuida do resto: confere se o schema faz sentido, decide quais campos estão visíveis, valida as respostas e devolve dados limpos e tipados.
 
-```
-schema (JSON) ──► parseForm / defineForm ──► form
-                                              ├─ visibleFieldIds(respostas)  → o que mostrar agora
-                                              └─ validate(respostas)         → { ok, data } | { ok: false, errors }
-```
+Como o formulário é só JSON, dá pra salvar no banco, deixar alguém editar num painel e versionar. E como o core não depende de browser nem de interface, a mesma validação roda no front e no back.
 
-- **Zero dependências**, roda em Node, browser, edge, React Native…
-- **TypeScript primeiro**: o tipo das respostas é inferido do schema.
-- **Seguro pra schema vindo de usuário**: tudo é validado e limitado, sem `eval` e sem regex vinda de fora.
-- **Inglês e português de fábrica**: textos das exportações e mensagens de erro do React vêm em inglês (padrão) e português do Brasil (e espanhol). Os textos do próprio form podem ter quantos idiomas você quiser.
-- **Headless**: o core não renderiza nada, então funciona com qualquer UI. Pra React tem o `@excalibur-form/react` (hook + renderer sem estilo) e o `@excalibur-form/builder` (construtor visual que só emite schemas válidos).
+<p align="center">
+	<img src="docs/images/pt-BR/overview.png" alt="Demo do ExcaliburForm: o schema em JSON à esquerda, o formulário de vistoria gerado por ele no meio, e o resultado da validação com a exportação em Markdown à direita" />
+</p>
+
+<p align="center"><em>A demo: o schema (esquerda) vira um formulário (meio), e as respostas viram dados validados, prontos pra exportar (direita).</em></p>
 
 > **Status:** em desenvolvimento (fase 4 de 6, veja o [roadmap](docs/PLAN.pt-BR.md)). O core funciona e é testado, mas ainda não está publicado no npm e a API pode mudar.
 
@@ -26,6 +22,8 @@ schema (JSON) ──► parseForm / defineForm ──► form
 
 ## Sumário
 
+- [Como funciona](#como-funciona)
+- [O que vem no pacote](#o-que-vem-no-pacote)
 - [Quando usar (e quando não usar)](#quando-usar-e-quando-não-usar)
 - [Rodando a demo](#rodando-a-demo)
 - [Instalação](#instalação)
@@ -49,11 +47,72 @@ schema (JSON) ──► parseForm / defineForm ──► form
 
 ---
 
+## Como funciona
+
+Pense numa pesquisa de satisfação curta. Você quer perguntar "O que podemos melhorar?" só quando a nota é baixa. No schema, essa regra faz parte da própria pergunta:
+
+```json
+{
+	"id": "improve",
+	"type": "longText",
+	"label": "O que podemos melhorar?",
+	"showIf": { "field": "nps", "op": "lt", "value": 7 }
+}
+```
+
+A partir daí, todo formulário passa pelos mesmos três passos:
+
+1. **Carregar o schema.** `parseForm` (pra JSON que vem de fora) ou `defineForm` (pra form escrito em código) confere o schema e devolve um objeto `form`.
+2. **Mostrar as perguntas certas.** `form.visibleFieldIds(respostas)` diz quais campos mostrar com as respostas dadas até agora.
+3. **Validar as respostas.** `form.validate(respostas)` devolve os dados limpos ou uma lista de erros, um item por problema.
+
+```
+schema (JSON) ──► parseForm / defineForm ──► form
+                                              ├─ visibleFieldIds(respostas)  → o que mostrar agora
+                                              └─ validate(respostas)         → { ok, data } | { ok: false, errors }
+```
+
+Aqui está essa pesquisa com duas combinações de respostas. Ninguém escreveu código pra mostrar ou esconder nada: as perguntas extras vêm das condições do schema.
+
+<table>
+	<tr>
+		<th width="50%">Nota 9, sem contato</th>
+		<th width="50%">Nota 4, contato permitido</th>
+	</tr>
+	<tr>
+		<td valign="top"><img src="docs/images/pt-BR/conditions-hidden.png" alt="Pesquisa de satisfação com nota 9 e sem contato: só duas perguntas visíveis" /></td>
+		<td valign="top"><img src="docs/images/pt-BR/conditions-shown.png" alt="Pesquisa de satisfação com nota 4 e contato permitido: aparecem as perguntas de melhoria e e-mail" /></td>
+	</tr>
+</table>
+
+Pergunta escondida nunca é validada e nunca entra nos dados. O e-mail é obrigatório, mas só pra quem aceitou ser contatado.
+
+---
+
+## O que vem no pacote
+
+O projeto é dividido em três pacotes, pra você instalar só o que precisa:
+
+| Pacote                    | Pra que serve                                                                                                  |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `@excalibur-form/core`    | O motor: schema, condições, validação e exportações. Não renderiza nada, então funciona com qualquer UI ou sem |
+| `@excalibur-form/react`   | Renderiza o form em React: um hook com todo o estado e um renderer sem estilo, com componentes trocáveis       |
+| `@excalibur-form/builder` | Um editor visual em React, pra quem não programa criar os formulários. Só emite schemas válidos                |
+
+E algumas coisas que valem pra todos:
+
+- **O core tem zero dependências** e roda em Node, browser, edge, React Native…
+- **TypeScript primeiro.** Quando o form é escrito em código, o tipo das respostas é inferido do schema.
+- **Seguro pra schema vindo de usuário.** Tudo é validado e limitado, sem `eval` e sem regex vinda de fora.
+- **Inglês e português de fábrica.** Os textos das exportações e as mensagens de erro do React vêm em inglês (padrão) e português do Brasil, além de espanhol. Os textos do seu form podem ter quantos idiomas você quiser.
+
+---
+
 ## Quando usar (e quando não usar)
 
-**Se o seu formulário é fixo** (contato, login, cadastro), **não use esta lib**. React Hook Form + Zod resolve melhor.
+**Se o seu formulário é fixo** (contato, login, cadastro), **você não precisa desta lib**. Você já sabe as perguntas na hora de escrever o código, então React Hook Form + Zod resolve melhor.
 
-**Use quando o formulário é dado, não código:**
+O ExcaliburForm compensa quando **o formulário é dado, não código**: as perguntas são criadas, alteradas ou escolhidas com o app já rodando.
 
 | Situação                                                    | Por que ajuda                                                                                                          |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -68,7 +127,7 @@ Exemplos: checklists de vistoria, anamnese, pesquisas de satisfação, onboardin
 
 ## Rodando a demo
 
-O repositório tem uma demo onde você monta o formulário no construtor visual (ou edita o schema em JSON direto) e vê o formulário (renderizado pelo `@excalibur-form/react`), as condições, a validação e as exportações mudando ao vivo. O construtor e o JSON ficam sincronizados nos dois sentidos.
+O jeito mais rápido de entender a lib é mexer nela. O repositório tem uma demo onde você monta o formulário no construtor visual (ou edita o schema em JSON direto) e vê o formulário (renderizado pelo `@excalibur-form/react`), as condições, a validação e as exportações mudando ao vivo. O construtor e o JSON ficam sincronizados nos dois sentidos.
 
 Pré-requisitos: **Node 24+** e **pnpm** (`corepack enable` já instala a versão certa).
 
@@ -113,6 +172,8 @@ Os pacotes são **ESM** e exige Node 20.19+ (ou qualquer bundler moderno).
 ---
 
 ## Guia rápido
+
+Esta seção monta um formulário pequeno de vistoria só com o core, sem interface. Se você só quer ver um form na tela, leia o passo 1 e pule pra parte de [React](#react-excalibur-formreact).
 
 ### 1. Defina um formulário
 
@@ -180,6 +241,8 @@ if (!parsed.ok) {
 
 ### 2. Descubra o que mostrar
 
+O valor das multas só faz sentido quando existem multas. Passe as respostas atuais e receba os ids dos campos a mostrar. Chame de novo sempre que uma resposta mudar:
+
 ```ts
 vistoria.visibleFieldIds({ tem_multa: false });
 // Set { 'placa', 'combustivel', 'tem_multa' }
@@ -189,6 +252,8 @@ vistoria.visibleFieldIds({ tem_multa: true });
 ```
 
 ### 3. Valide as respostas
+
+Passe tudo o que o usuário preencheu, sem limpar antes. O que não pertence ao form fica fora do resultado:
 
 ```ts
 const result = vistoria.validate({
@@ -213,6 +278,8 @@ Pronto: esse é o ciclo todo. O resto deste README detalha cada parte.
 ---
 
 ## O schema
+
+O schema é o formulário inteiro num objeto: um identificador, uma versão e a lista de campos, na ordem em que aparecem.
 
 ```ts
 interface FormSchema {
@@ -246,6 +313,8 @@ Regras que o `parseForm` garante:
 ---
 
 ## Tipos de campo
+
+São oito tipos prontos: sete de pergunta e o `section`, que só organiza o formulário. Cada um soma as próprias configurações às propriedades comuns acima. Se precisar de outra coisa, dá pra [criar o seu](#tipos-de-campo-customizados).
 
 ### `text`: texto curto
 
@@ -389,9 +458,11 @@ Título/texto entre perguntas. **Não tem resposta**: não aceita `required` nem
 
 ## Condições (`showIf`)
 
-Condições são JSON puro, avaliado sem `eval`. Um campo com `showIf` só aparece quando a condição é verdadeira.
+É com condições que o formulário reage às respostas. Um campo com `showIf` só aparece enquanto a condição é verdadeira; sem `showIf`, aparece sempre. Elas são JSON puro, avaliado sem `eval`, então dá pra salvar e editar como o resto do schema.
 
 ### Comparações
+
+A condição mais simples olha a resposta de um campo anterior e compara com um valor:
 
 ```json
 { "field": "<id de um campo anterior>", "op": "<operador>", "value": <valor> }
@@ -406,6 +477,8 @@ Condições são JSON puro, avaliado sem `eval`. Um campo com `showIf` só apare
 | `answered` / `notAnswered`  | (nenhum)           | foi / não foi respondido                        | todos                                           |
 
 ### Combinando
+
+Quando uma comparação só não basta, agrupe várias. Esta mostra o campo pra ladinos de nível 5 ou mais, ou com Furtividade, desde que não estejam banidos:
 
 ```json
 {
@@ -448,6 +521,8 @@ Condições são JSON puro, avaliado sem `eval`. Um campo com `showIf` só apare
 ---
 
 ## Validando respostas
+
+A validação recebe as respostas cruas e diz se dá pra confiar nelas. Se der, use o `result.data` dali em diante, no lugar do objeto original.
 
 ```ts
 const result = form.validate(respostas);
@@ -515,7 +590,7 @@ function mensagem(issue: AnswerIssue): string {
 
 ## Erros de schema
 
-Quando o schema em si é inválido, `parseForm` devolve `{ ok: false, issues }`:
+Não confunda com erros de resposta: aqui quem está errado é o **formulário**, não o que o usuário digitou. Um id de opção repetido ou uma condição apontando pra um campo que não existe, por exemplo. Nesses casos, `parseForm` devolve `{ ok: false, issues }`:
 
 ```ts
 interface SchemaIssue {
@@ -613,7 +688,7 @@ Com `parseForm` (schema desconhecido em tempo de compilação), `data` é `Recor
 
 ## Textos em vários idiomas
 
-Qualquer texto (`label`, `description`, `placeholder`, labels de opções, `title`…) pode ser uma string ou um mapa de idiomas:
+Um schema só atende vários idiomas, então você não precisa de uma cópia do form pra cada um. Qualquer texto (`label`, `description`, `placeholder`, labels de opções, `title`…) pode ser uma string ou um mapa de idiomas:
 
 ```json
 {
@@ -636,7 +711,7 @@ resolveText('Texto simples', 'en'); // 'Texto simples'
 
 ## React (`@excalibur-form/react`)
 
-Pacote opcional com duas peças: um **hook headless** (estado, visibilidade, erros e envio, sem renderizar nada) e um **`<FormRenderer>`** com componentes padrão **sem estilo**, cada um trocável.
+O core diz o que mostrar; este pacote opcional mostra. Ele tem duas peças: um **hook headless** (estado, visibilidade, erros e envio, sem renderizar nada) e um **`<FormRenderer>`** com componentes padrão **sem estilo**, cada um trocável.
 
 ```bash
 pnpm add @excalibur-form/react   # quando publicado; peer: react 18 ou 19
@@ -666,6 +741,12 @@ export function Vistoria() {
 	);
 }
 ```
+
+Com o CSS da demo, uma tentativa de envio com problemas fica assim:
+
+<p align="center">
+	<img src="docs/images/pt-BR/errors.png" width="420" alt="Ficha de personagem depois de tentar enviar: campos obrigatórios vazios e um nível acima do máximo marcados em vermelho, cada um com sua mensagem" />
+</p>
 
 O renderer cuida de:
 
@@ -752,7 +833,15 @@ O mesmo `ctl` pode ir pro renderer: `<FormRenderer controller={ctl} />`. É assi
 
 ## Construtor (`@excalibur-form/builder`)
 
-Um construtor visual de formulários para React, pra quando quem escreve as perguntas não é dev: adicione, reordene, duplique e configure campos, edite as condições de visibilidade e veja uma pré-visualização ao vivo. **O `onChange` só recebe schemas válidos**: enquanto algo está errado (um rótulo vazio, `min > max`…), o construtor aponta o problema e você continua com a última versão válida.
+Um construtor visual de formulários para React, pra quando quem escreve as perguntas não é dev. Dá pra adicionar, reordenar, duplicar e configurar campos, editar as condições de visibilidade e ver uma pré-visualização ao vivo, tudo sem encostar em JSON.
+
+<p align="center">
+	<img src="docs/images/pt-BR/builder.png" alt="Construtor visual: a lista de campos à esquerda e as configurações do campo selecionado à direita, com a regra que só mostra o campo quando há multas" />
+</p>
+
+Na imagem, o campo "Valor total das multas" está selecionado. Em **Visibilidade**, a condição se lê quase como uma frase: mostrar só quando "Possui multas?" é "Sim". O construtor grava isso como um `showIf` no schema.
+
+**O `onChange` só recebe schemas válidos**: enquanto algo está errado (um rótulo vazio, `min > max`…), o construtor aponta o problema e você continua com a última versão válida.
 
 ```bash
 pnpm add @excalibur-form/builder   # quando publicado; peers: react 18 ou 19
@@ -878,7 +967,7 @@ Dicas:
 
 ## Exportando respostas
 
-Depois de validar, `result.data` pode sair em vários formatos. Os exporters recebem o `form` e os dados **já validados** (eles não validam de novo, mas descartam campos escondidos e chaves desconhecidas). Todos seguem a ordem do schema e usam a `key` do campo (padrão: o `id`).
+Coletar respostas é metade do trabalho; cedo ou tarde alguém quer elas numa planilha, num relatório ou em outra API. Depois de validar, `result.data` pode sair em vários formatos. Os exporters recebem o `form` e os dados **já validados** (eles não validam de novo, mas descartam campos escondidos e chaves desconhecidas). Todos seguem a ordem do schema e usam a `key` do campo (padrão: o `id`).
 
 ```ts
 import {
@@ -939,7 +1028,7 @@ O texto legível de cada tipo vem do `toDisplay` dele: `choice` mostra o label d
 
 ## Tipos de campo customizados
 
-Os tipos nativos são implementados com a mesma API que você usa pra criar os seus.
+Quando os oito tipos prontos não cobrem o caso (um CPF, uma nota em estrelas, uma data), dá pra ensinar um novo pra lib. Os tipos nativos são implementados com a mesma API que você usa pra criar os seus.
 
 ```ts
 import {
